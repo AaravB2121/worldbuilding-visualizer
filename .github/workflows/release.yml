@@ -50,10 +50,13 @@ jobs:
         env:
           PROGRAM: ${{ matrix.program }}
         run: |
-          unzip -q "worldbuilding-visualizer-${{ matrix.download }}.zip"
+          zip="worldbuilding-visualizer-${{ matrix.download }}.zip"
+          if [ "$RUNNER_OS" = Windows ]; then powershell -Command "Expand-Archive '$zip' ."; else unzip -q "$zip"; fi
           cd worldbuilding-visualizer
-          "./$PROGRAM" -no-open &
-          curl -sSf --retry 20 --retry-delay 1 --retry-connrefused http://127.0.0.1:4747/ | grep -q "Worldbuilding Visualizer"
+          "./$PROGRAM" -no-open > ../log.txt 2>&1 &
+          trap "kill $!; cat ../log.txt" EXIT
+          curl -sSf --retry 20 --retry-delay 1 --retry-connrefused -o page.html http://127.0.0.1:4747/
+          grep -q "Worldbuilding Visualizer" page.html
           curl -sSf -X PUT --data '{"entities":[]}' http://127.0.0.1:4747/api/data
           grep -q entities "My World/world.json"
 
