@@ -31,5 +31,5 @@ Your world is saved in the *My World* folder next to the program as plain files.
 
 ## Good to know
 
-- On a phone or a very narrow window you can read and edit, but the app is designed for a computer screen.
+- The app is designed for a computer screen. It has not been tested on phones.
 - The Intel Mac version has been built but not yet run on an Intel Mac. If something goes wrong, please [open an issue](https://github.com/AaravB2121/worldbuilding-visualizer/issues).
