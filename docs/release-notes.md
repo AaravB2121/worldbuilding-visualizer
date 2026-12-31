@@ -1,4 +1,27 @@
-The first release. Worldbuilding Visualizer keeps your story world in one place and shows how it fits together. It runs on your own computer, works offline, and needs no account.
+**See your whole story world at a glance, and never lose track of what you haven't decided yet.**
+
+Worldbuilding Visualizer is a free app for novelists, game masters, game writers, and anyone else inventing a world. You add your characters, places, factions, powers and events, and it shows them as relationship graphs, maps, timelines and scene boards that you can edit and rearrange.
+
+![The relationship graph in the example world](https://raw.githubusercontent.com/AaravB2121/worldbuilding-visualizer/7a85a956dab978dd7eaa3779ed2b6ef9ae1be777/docs/screenshot.png)
+
+## Version 1 runs on your computer and has no AI
+
+- **It runs locally.** The app works offline and never contacts the internet. There is no account and no subscription.
+- **It contains no AI.** Nothing reads your story, suggests changes to it or writes any of it for you. Every word in your world is one you put there.
+- **You own your files.** Your world is saved as plain files in the *My World* folder next to the app. Copy the folder to back it up.
+
+## What you can do with it
+
+- **See how people connect.** Draw relationships by dragging from one character to another, then click someone to see only their ties.
+- **Keep your doubts visible.** Mark any idea as canon, likely, option, unresolved, contradiction or archived. Open questions get their own page.
+- **Track who knows what.** Keep what the world believes, the hidden truth and your private notes apart.
+- **Order events without exact dates**, and hold alternate versions of the same moment until you choose.
+- **Plan scenes** on a board, by act, storyline or status, and draft prose alongside them.
+- **Test your power systems** in one table: what each power allows, what it costs and what counters it.
+- **Map your world**, on your own image if you have one, with factions, species, religions, cosmology, items and themes to fill it.
+- **Change your mind safely.** Save a version, see what changed since, and go back.
+
+New here? Open the example world, **Saltmere**, a harbor town whose sea walks out for nine days a year.
 
 ## Download
 
@@ -13,21 +36,6 @@ Pick the file for your computer, extract it, and double-click **Worldbuilding Vi
 | Anything with a browser | `worldbuilding-visualizer.html` (saves in the browser instead of a folder) |
 
 **Windows and macOS ask for confirmation the first time**, because the app is not signed with a paid certificate. `START HERE.txt` in each download says what to click. The HTML file skips this step.
-
-## What's in it
-
-- **People:** character cards in groups you choose, and a relationship graph you draw by dragging from one person to another. Click someone to see only their ties.
-- **World:** factions, locations, species, religions, cosmology, items and themes, plus a map that can sit on your own image.
-- **Power systems:** a table comparing what each power allows, what it costs and what counters it.
-- **Story:** a timeline that needs no exact dates and can hold alternate versions, a scene board, and a page for prose and notes.
-- **Uncertainty, kept visible:** mark any idea as canon, likely, option, unresolved, contradiction or archived. Open questions get their own page.
-- **Who knows what:** what the world believes, the hidden truth, and your private notes are kept apart.
-- **Version history:** save a version, see what changed since, and restore it. Undo and redo cover everyday edits.
-- **An example world**, Saltmere, to look around in before you start your own.
-
-## Your files
-
-Your world is saved in the *My World* folder next to the program as plain files. Copy that folder to back it up. *Export* gives you the whole world as one file to keep or share.
 
 ## Good to know
 
