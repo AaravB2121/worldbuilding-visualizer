@@ -2,7 +2,7 @@
 
 Worldbuilding Visualizer is a free app for novelists, game masters, game writers, and anyone else inventing a world. You add your characters, places, factions, powers and events, and it shows them as relationship graphs, maps, timelines and scene boards that you can edit and rearrange.
 
-![The relationship graph in the example world](https://raw.githubusercontent.com/AaravB2121/worldbuilding-visualizer/7a85a956dab978dd7eaa3779ed2b6ef9ae1be777/docs/screenshot.png)
+![The relationship graph in the example world](https://raw.githubusercontent.com/AaravB2121/worldbuilding-visualizer/4f720963bba4501c1d1c34a7f33adffbaf9287e5/docs/screenshot.png)
 
 ## Version 1 runs on your computer and has no AI
 
