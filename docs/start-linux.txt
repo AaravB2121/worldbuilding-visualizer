@@ -1,0 +1,8 @@
+WORLDBUILDING VISUALIZER
+
+1. Extract this folder somewhere in your home folder.
+2. Run ./worldbuilding-visualizer (or double-click it, if your desktop allows).
+3. Your browser opens. Leave the program running while you work.
+
+Your world is saved in the "My World" folder next to the program. Copy that
+folder to back it up. To update the app, replace only the program file.

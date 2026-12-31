@@ -1,0 +1,12 @@
+WORLDBUILDING VISUALIZER
+
+1. Extract this folder from the zip first, to somewhere like Documents.
+2. Double-click "Worldbuilding Visualizer".
+3. Your browser opens. Keep the small black window open while you work,
+   and close it when you are done.
+
+The first time, Windows may say "Windows protected your PC", because this free
+app is not signed with a paid certificate. Click "More info", then "Run anyway".
+
+Your world is saved in the "My World" folder next to the program. Copy that
+folder to back it up. To update the app, replace only the program file.

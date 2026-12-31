@@ -1,0 +1,120 @@
+/* Design tokens. Only the base colors change between the light and dark themes;
+   accent and status colors are mid-tones that stay readable on both. */
+:root {
+  /* base UI — LIGHT (default) */
+  --void: #f6f4ee;     /* app background (warm near-white) */
+  --ink: #ffffff;      /* input background */
+  --ink2: #efece3;     /* table header / subtle fill */
+  --panel: #ffffff;    /* card background */
+  --panel2: #f1eee6;   /* sidebar / inspector background */
+  --line: #ded9cc;     /* hairline borders */
+  --line2: #c7c1b1;    /* stronger borders */
+  --bone: #1b1b22;     /* PRIMARY text (near-black) */
+  --ash: #54515e;      /* secondary text */
+  --faint: #6f6b79;    /* tertiary / meta text */
+  --page-glow: none;
+
+  /* accents: mid-tones that work on both themes */
+  --gold: #b8902f;
+  --gold-deep: #8a6a1c; /* behind white text */
+  --red: #cf3b2c;
+  --green: #3f8159;
+
+  /* status colors (kept in sync with STATUS_META in types.ts) */
+  --st-canon: #b8902f;
+  --st-likely: #3f8159;
+  --st-option: #2f80c4;
+  --st-unresolved: #9159b3;
+  --st-contradiction: #cf3b2c;
+  --st-archived: #6f6c7a;
+
+  /* soft elevation — gives white cards depth on the light background */
+  --shadow: 0 1px 2px rgba(20, 18, 30, 0.05), 0 6px 18px rgba(20, 18, 30, 0.06);
+  --shadow-hover: 0 2px 4px rgba(20, 18, 30, 0.08), 0 12px 28px rgba(20, 18, 30, 0.1);
+
+  --radius: 12px;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+  --serif: "Spectral", Georgia, serif;
+  --display: "Cinzel", serif;
+}
+
+:root[data-theme="dark"] {
+  --void: #08080d;
+  --ink: #0f0f17;
+  --ink2: #15151f;
+  --panel: #12121b;
+  --panel2: #0d0d15;
+  --line: #26262f;
+  --line2: #34343f;
+  --bone: #ece8dc;
+  --ash: #9b97a8;
+  --faint: #807c8c;
+  --shadow: none;
+  --shadow-hover: none;
+  --page-glow:
+    radial-gradient(1100px 600px at 82% -8%, rgba(207, 59, 44, 0.06), transparent 60%),
+    radial-gradient(900px 520px at 8% 6%, rgba(54, 166, 240, 0.05), transparent 60%),
+    radial-gradient(800px 700px at 50% 120%, rgba(107, 104, 120, 0.08), transparent 60%);
+}
+
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; }
+body {
+  background: var(--void);
+  color: var(--bone);
+  font-family: var(--serif);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  background-image: var(--page-glow);
+}
+::selection { background: rgba(184, 144, 47, 0.28); }
+a { color: var(--gold); }
+h1, h2, h3, h4 { font-family: var(--display); font-weight: 600; letter-spacing: 0.02em; }
+button { font-family: inherit; }
+input, textarea, select {
+  font-family: inherit; color: var(--bone);
+  background: var(--ink); border: 1px solid var(--line2); border-radius: 8px;
+  padding: 7px 10px; width: 100%;
+}
+textarea { resize: vertical; min-height: 64px; line-height: 1.5; }
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--gold); }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+.eyebrow {
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.32em;
+  color: var(--gold); text-transform: uppercase;
+}
+.mono { font-family: var(--mono); }
+.muted { color: var(--ash); }
+.faint { color: var(--faint); }
+
+/* status badge */
+.badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 2px 8px; border-radius: 100px; border: 1px solid currentColor; white-space: nowrap;
+}
+.badge .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+/* generic button */
+.btn {
+  all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em;
+  padding: 7px 12px; border-radius: 8px; border: 1px solid var(--line2); color: var(--ash);
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.btn:hover { color: var(--bone); border-color: var(--gold); background: rgba(184, 144, 47, 0.1); }
+.btn.primary { color: #fff; background: var(--gold-deep); border-color: var(--gold-deep); }
+.btn:focus-visible, .nav-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.btn:disabled { opacity: 0.45; cursor: default; pointer-events: none; }
+.btn.primary:hover { color: #fff; filter: brightness(1.08); background: var(--gold-deep); }
+.btn.danger:hover { color: var(--red); border-color: var(--red); background: rgba(207, 59, 44, 0.12); }
+
+.tag {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.04em;
+  padding: 1px 7px; border-radius: 100px; border: 1px solid var(--line2); color: var(--ash);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}

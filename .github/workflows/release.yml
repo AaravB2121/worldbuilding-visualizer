@@ -1,0 +1,74 @@
+# Builds the downloads, then starts each one on its own system and saves a world.
+# Pushing a tag such as v1.0.1 also publishes them as a release.
+name: Build
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+      - run: ./build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: downloads
+          path: release/
+
+  try:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, download: windows, program: Worldbuilding Visualizer.exe }
+          - { os: macos-latest, download: mac-apple-silicon, program: Worldbuilding Visualizer }
+          - { os: ubuntu-latest, download: linux, program: worldbuilding-visualizer }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: downloads
+      - name: Start the program and save a world
+        env:
+          PROGRAM: ${{ matrix.program }}
+        run: |
+          unzip -q "worldbuilding-visualizer-${{ matrix.download }}.zip"
+          cd worldbuilding-visualizer
+          "./$PROGRAM" -no-open &
+          curl -sSf --retry 20 --retry-delay 1 --retry-connrefused http://127.0.0.1:4747/ | grep -q "Worldbuilding Visualizer"
+          curl -sSf -X PUT --data '{"entities":[]}' http://127.0.0.1:4747/api/data
+          grep -q entities "My World/world.json"
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: try
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: downloads
+          path: release
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" release/* --title "Worldbuilding Visualizer $GITHUB_REF_NAME" --notes-file docs/release-notes.md --verify-tag

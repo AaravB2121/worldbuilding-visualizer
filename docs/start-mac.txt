@@ -1,0 +1,16 @@
+WORLDBUILDING VISUALIZER
+
+1. Move this folder somewhere like Documents.
+2. Double-click "Worldbuilding Visualizer".
+3. Your browser opens. Keep the Terminal window open while you work,
+   and close it when you are done.
+
+The first time, macOS will block the app, because it is not signed with a paid
+certificate. Open System Settings > Privacy & Security, scroll down, and click
+"Open Anyway". You only need to do this once.
+
+Prefer to skip that? Download worldbuilding-visualizer.html instead and open it
+in your browser. It is the same app, but it saves inside the browser.
+
+Your world is saved in the "My World" folder next to the program. Copy that
+folder to back it up. To update the app, replace only the program file.
