@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 )
 
@@ -24,6 +25,7 @@ func send(t *testing.T, method, url, body string, headers ...string) (*http.Resp
 	if err != nil {
 		t.Fatal(err)
 	}
+	req.Header.Set("Content-Type", "application/json")
 	for i := 0; i < len(headers); i += 2 {
 		if headers[i] == "Host" {
 			req.Host = headers[i+1]
@@ -83,8 +85,8 @@ func TestSaveLoadAndConflict(t *testing.T) {
 func TestHistory(t *testing.T) {
 	_, srv := start(t)
 	api := srv.URL + "/api/history"
-	send(t, "POST", api, `{"label":"one","data":{"n":1}}`)
-	send(t, "POST", api, `{"label":"two","data":{"n":2}}`)
+	send(t, "POST", api, `{"label":"one","data":{"entities":[],"n":1}}`)
+	send(t, "POST", api, `{"label":"two","data":{"entities":[],"n":2}}`)
 	_, body := send(t, "GET", api, "")
 	if strings.Count(body, `"id"`) != 2 || strings.Contains(body, `"n"`) {
 		t.Fatalf("unexpected list %s", body)
@@ -97,6 +99,13 @@ func TestHistory(t *testing.T) {
 	}
 	res, _ = send(t, "GET", api+"/..%2fworld", "")
 	want(t, res, 404)
+	res, _ = send(t, "DELETE", api+"/..%2fworld", "")
+	want(t, res, 404)
+	res, _ = send(t, "DELETE", api+"/"+id, "")
+	want(t, res, 204)
+	if _, body = send(t, "GET", api, ""); strings.Count(body, `"id"`) != 1 {
+		t.Fatalf("snapshot was not deleted: %s", body)
+	}
 }
 
 func TestRefusesOtherSites(t *testing.T) {
@@ -104,10 +113,35 @@ func TestRefusesOtherSites(t *testing.T) {
 	api := srv.URL + "/api/data"
 	res, _ := send(t, "GET", api, "", "Host", "evil.example:4747")
 	want(t, res, 403)
-	res, _ = send(t, "PUT", api, `{}`, "Origin", "https://evil.example")
-	want(t, res, 403)
-	res, _ = send(t, "PUT", api, `{}`, "Origin", srv.URL)
+	for _, origin := range []string{"https://evil.example", "null", "http://localhost:9999"} {
+		res, _ = send(t, "PUT", api, `{"entities":[]}`, "Origin", origin)
+		want(t, res, 403)
+	}
+	res, _ = send(t, "PUT", api, `{"entities":[]}`, "Content-Type", "text/plain")
+	want(t, res, 415)
+	res, _ = send(t, "PUT", api, `{"junk":true}`)
+	want(t, res, 400)
+	res, _ = send(t, "PUT", api, `{"entities":[]}`, "Origin", srv.URL)
 	want(t, res, 204)
+}
+
+func TestManySavesAtOnce(t *testing.T) {
+	s, srv := start(t)
+	var wg sync.WaitGroup
+	for i := 0; i < 50; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			res, _ := send(t, "PUT", srv.URL+"/api/data", `{"entities":[]}`)
+			if res.StatusCode != 204 && res.StatusCode != 409 {
+				t.Errorf("got status %d", res.StatusCode)
+			}
+		}()
+	}
+	wg.Wait()
+	if b, _ := os.ReadFile(s.worldFile()); string(b) != `{"entities":[]}` {
+		t.Fatalf("file holds %q", b)
+	}
 }
 
 func TestSecondLaunchFindsTheRunningWorld(t *testing.T) {

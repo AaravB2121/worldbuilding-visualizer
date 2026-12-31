@@ -82,6 +82,7 @@ func newHandler(s *store) http.Handler {
 	mux.HandleFunc("GET /api/history", s.listHistory)
 	mux.HandleFunc("POST /api/history", s.addHistory)
 	mux.HandleFunc("GET /api/history/{id}", s.getHistory)
+	mux.HandleFunc("DELETE /api/history/{id}", s.deleteHistory)
 	return localOnly(mux)
 }
 
@@ -131,6 +132,10 @@ func (s *store) putWorld(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	if !isWorld(b) {
+		http.Error(w, "That is not a world.", http.StatusBadRequest)
+		return
+	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	current, err := os.ReadFile(s.worldFile())
@@ -173,13 +178,32 @@ func (s *store) listHistory(w http.ResponseWriter, r *http.Request) {
 	sendJSON(w, list)
 }
 
-func (s *store) getHistory(w http.ResponseWriter, r *http.Request) {
-	id := r.PathValue("id")
-	if _, err := strconv.ParseUint(id, 10, 63); err != nil {
+// snapshotFile allows only plain numbers, so an id can never point elsewhere.
+func (s *store) snapshotFile(r *http.Request) (string, bool) {
+	id, err := strconv.ParseUint(r.PathValue("id"), 10, 63)
+	return filepath.Join(s.historyDir(), strconv.FormatUint(id, 10)+".json"), err == nil
+}
+
+func (s *store) deleteHistory(w http.ResponseWriter, r *http.Request) {
+	path, ok := s.snapshotFile(r)
+	if !ok {
 		http.NotFound(w, r)
 		return
 	}
-	b, err := os.ReadFile(filepath.Join(s.historyDir(), id+".json"))
+	if err := os.Remove(path); err != nil && !errors.Is(err, fs.ErrNotExist) {
+		fail(w, err)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func (s *store) getHistory(w http.ResponseWriter, r *http.Request) {
+	path, ok := s.snapshotFile(r)
+	if !ok {
+		http.NotFound(w, r)
+		return
+	}
+	b, err := os.ReadFile(path)
 	if err != nil {
 		http.NotFound(w, r)
 		return
@@ -194,7 +218,7 @@ func (s *store) addHistory(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var snap snapshot
-	if err := json.Unmarshal(b, &snap); err != nil || len(snap.Data) == 0 {
+	if err := json.Unmarshal(b, &snap); err != nil || !isWorld(snap.Data) {
 		http.Error(w, "That is not a snapshot.", http.StatusBadRequest)
 		return
 	}
@@ -221,7 +245,19 @@ func (s *store) addHistory(w http.ResponseWriter, r *http.Request) {
 	sendJSON(w, snap)
 }
 
+// isWorld keeps anything that is not a world from replacing one.
+func isWorld(b []byte) bool {
+	var world struct {
+		Entities *[]json.RawMessage `json:"entities"`
+	}
+	return json.Unmarshal(b, &world) == nil && world.Entities != nil
+}
+
 func readJSON(w http.ResponseWriter, r *http.Request) ([]byte, bool) {
+	if !strings.HasPrefix(r.Header.Get("Content-Type"), "application/json") {
+		http.Error(w, "Only JSON is accepted.", http.StatusUnsupportedMediaType)
+		return nil, false
+	}
 	b, err := io.ReadAll(r.Body)
 	if err != nil {
 		http.Error(w, "The world is too large to save.", http.StatusRequestEntityTooLarge)

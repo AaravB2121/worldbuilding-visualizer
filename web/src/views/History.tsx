@@ -9,6 +9,7 @@ export function History() {
   const historyList = useStore((s) => s.snapshots);
   const checkpoint = useStore((s) => s.checkpoint);
   const restore = useStore((s) => s.restore);
+  const deleteSnapshot = useStore((s) => s.deleteSnapshot);
   const exportProject = useStore((s) => s.exportProject);
   const refresh = useStore((s) => s.refreshSnapshots);
   const lastCheckpointAt = useStore((s) => s.lastCheckpointAt);
@@ -69,6 +70,7 @@ export function History() {
               <div style={{ display: "flex", gap: 8 }}>
                 <button className="btn" onClick={() => openDiff(h.id)}>{open ? "Hide changes" : "What changed since here"}</button>
                 <button className="btn danger" disabled={busy} onClick={() => doRestore(h.id, h.label)}>Restore this version</button>
+                <button className="btn danger" disabled={busy} onClick={() => { if (confirm(`Delete the saved version “${h.label}”? Your current world is not affected.`)) void attempt(() => deleteSnapshot(h.id)); }}>Delete</button>
               </div>
               {open && (
                 <div className="panel" style={{ marginTop: 10 }}>
@@ -114,7 +116,7 @@ function DiffView({ diff }: { diff: ProjectDiff }) {
           Relationships: {diff.relAdded} added, {diff.relRemoved} removed, {diff.relChanged} edited. Events: {diff.eventAdded} added, {diff.eventRemoved} removed, {diff.eventChanged} edited.
         </p>
       ) : null}
-      {diff.writingChanged && <p className="muted" style={{ marginBottom: 0 }}>The Writing tab was edited.</p>}
+      {diff.other.map((line) => <p key={line} className="muted" style={{ marginBottom: 0 }}>{line}</p>)}
     </div>
   );
 }

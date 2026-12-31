@@ -10,6 +10,9 @@ interface World {
   entities: Table<Entity>;
   relationships: Table<Relationship>;
   events: Table<WorldEvent>;
+  title: string;
+  writing: string;
+  mapImage: string | null;
 }
 
 type SaveState = "saved" | "saving" | "error" | "conflict";
@@ -18,9 +21,6 @@ interface State extends World {
   phase: "loading" | "welcome" | "ready" | "failed";
   loadError: string;
   worldKey: number; // changes when a different world is loaded
-  title: string;
-  writing: string;
-  mapImage: string | null;
   selectedId: string | null;
   saveState: SaveState;
   saveError: string;
@@ -60,6 +60,7 @@ interface State extends World {
   refreshSnapshots: () => Promise<void>;
   checkpoint: (label: string) => Promise<void>;
   restore: (id: string) => Promise<void>;
+  deleteSnapshot: (id: string) => Promise<void>;
 }
 
 const uid = (prefix: string) => `${prefix}-${Math.random().toString(36).slice(2, 10)}`;
@@ -72,7 +73,8 @@ const prefs = {
   set: (key: string, value: string) => { try { localStorage.setItem(`wv-${key}`, value); } catch { /* private window */ } },
 };
 
-const worldOf = ({ entities, relationships, events }: World): World => ({ entities, relationships, events });
+const worldOf = ({ entities, relationships, events, title, writing, mapImage }: World): World =>
+  ({ entities, relationships, events, title, writing, mapImage });
 
 let lastEditAt = 0;
 
@@ -100,7 +102,6 @@ export const useStore = create<State>((set, get) => {
       selectedId: s.selectedId && next.entities[s.selectedId] ? s.selectedId : null,
     });
   };
-  const setCheckpoint = (ts: number) => { prefs.set("checkpoint", String(ts)); set({ lastCheckpointAt: ts }); };
 
   return {
     phase: "loading", loadError: "", worldKey: 0,
@@ -109,7 +110,7 @@ export const useStore = create<State>((set, get) => {
     selectedId: null, saveState: "saved", saveError: "",
     theme: prefs.get("theme") === "dark" ? "dark" : "light",
     highlightChanges: prefs.get("highlight") === "1",
-    lastCheckpointAt: Number(prefs.get("checkpoint")) || null,
+    lastCheckpointAt: null,
     snapshots: [], undoStack: [], redoStack: [],
 
     init: async () => {
@@ -147,9 +148,9 @@ export const useStore = create<State>((set, get) => {
       };
     },
 
-    setTitle: (title) => set({ title }),
-    setWriting: (writing) => set({ writing }),
-    setMapImage: (mapImage) => set({ mapImage }),
+    setTitle: (title) => edit({ title }),
+    setWriting: (writing) => { if (writing !== get().writing) edit({ writing }); },
+    setMapImage: (mapImage) => edit({ mapImage }),
     setTheme: (theme) => { prefs.set("theme", theme); set({ theme }); },
     setHighlightChanges: (on) => { prefs.set("highlight", on ? "1" : "0"); set({ highlightChanges: on }); },
     select: (selectedId) => set({ selectedId }),
@@ -218,9 +219,16 @@ export const useStore = create<State>((set, get) => {
     undo: () => step("undoStack", "redoStack"),
     redo: () => step("redoStack", "undoStack"),
 
-    refreshSnapshots: async () => set({ snapshots: await storage.listSnapshots() }),
+    refreshSnapshots: async () => {
+      const snapshots = await storage.listSnapshots();
+      set({ snapshots, lastCheckpointAt: snapshots[0]?.ts ?? null });
+    },
     checkpoint: async (label) => {
-      setCheckpoint((await storage.addSnapshot(label, get().exportProject())).ts);
+      await storage.addSnapshot(label, get().exportProject());
+      await get().refreshSnapshots();
+    },
+    deleteSnapshot: async (id) => {
+      await storage.deleteSnapshot(id);
       await get().refreshSnapshots();
     },
     restore: async (id) => {

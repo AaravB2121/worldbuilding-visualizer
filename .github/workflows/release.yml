@@ -58,7 +58,7 @@ jobs:
           trap "kill $!; cat ../log.txt" EXIT
           curl -sSf --retry 20 --retry-delay 1 --retry-connrefused -o page.html http://127.0.0.1:4747/
           grep -q "Worldbuilding Visualizer" page.html
-          curl -sSf -X PUT --data '{"entities":[]}' http://127.0.0.1:4747/api/data
+          curl -sSf -X PUT -H 'Content-Type: application/json' --data '{"entities":[]}' http://127.0.0.1:4747/api/data
           grep -q entities "My World/world.json"
 
   publish:

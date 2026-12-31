@@ -16,7 +16,7 @@ export interface ProjectDiff {
   eventRemoved: number;
   relChanged: number;
   eventChanged: number;
-  writingChanged: boolean;
+  other: string[];
   total: number;
 }
 
@@ -39,6 +39,9 @@ function entityChanges(a: Entity, b: Entity): string[] {
   for (const f of ["aliases", "tags", "sourceReferences"] as (keyof Entity)[]) {
     if (JSON.stringify(a[f] ?? []) !== JSON.stringify(b[f] ?? [])) out.push(`${f === "sourceReferences" ? "sources" : f} changed`);
   }
+  if (a.type !== b.type) out.push(`type: ${a.type} → ${b.type}`);
+  if (a.visualMetadata?.cluster !== b.visualMetadata?.cluster) out.push(`group: “${a.visualMetadata?.cluster ?? ""}” → “${b.visualMetadata?.cluster ?? ""}”`);
+  if (a.visualMetadata?.color !== b.visualMetadata?.color) out.push("color changed");
   const af = a.fields ?? {};
   const bf = b.fields ?? {};
   for (const k of new Set([...Object.keys(af), ...Object.keys(bf)])) {
@@ -82,8 +85,11 @@ export function diffProjects(oldP: ProjectData, newP: ProjectData): ProjectDiff 
   };
   const relChanged = edited(oldP.relationships ?? [], newP.relationships ?? []);
   const eventChanged = edited(oldP.events ?? [], newP.events ?? []);
-  const writingChanged = (oldP.meta.writing ?? "") !== (newP.meta.writing ?? "");
+  const other: string[] = [];
+  if (oldP.meta.title !== newP.meta.title) other.push(`The world was renamed from “${oldP.meta.title}” to “${newP.meta.title}”.`);
+  if ((oldP.meta.writing ?? "") !== (newP.meta.writing ?? "")) other.push("The Writing tab was edited.");
+  if (oldP.meta.mapImage !== newP.meta.mapImage) other.push("The map image was changed.");
 
-  const total = added.length + removed.length + changed.length + relAdded + relRemoved + eventAdded + eventRemoved + relChanged + eventChanged + Number(writingChanged);
-  return { added, removed, changed, relAdded, relRemoved, eventAdded, eventRemoved, relChanged, eventChanged, writingChanged, total };
+  const total = added.length + removed.length + changed.length + relAdded + relRemoved + eventAdded + eventRemoved + relChanged + eventChanged + other.length;
+  return { added, removed, changed, relAdded, relRemoved, eventAdded, eventRemoved, relChanged, eventChanged, other, total };
 }

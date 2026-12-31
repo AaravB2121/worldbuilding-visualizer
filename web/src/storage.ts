@@ -14,6 +14,7 @@ export interface Storage {
   listSnapshots(): Promise<SnapshotInfo[]>;
   loadSnapshot(id: string): Promise<unknown>;
   addSnapshot(label: string, data: ProjectData): Promise<SnapshotInfo>;
+  deleteSnapshot(id: string): Promise<void>;
 }
 
 class FileStorage implements Storage {
@@ -33,15 +34,19 @@ class FileStorage implements Storage {
   }
   async save(data: ProjectData) {
     const res = await this.request("/api/data", {
-      method: "PUT", body: JSON.stringify(data, null, 2), headers: { "X-Revision": this.revision },
+      method: "PUT", body: JSON.stringify(data, null, 2),
+      headers: { "Content-Type": "application/json", "X-Revision": this.revision },
     });
     this.revision = res.headers.get("X-Revision") ?? "";
   }
   async listSnapshots() { return (await this.request("/api/history")).json(); }
   async loadSnapshot(id: string) { return (await (await this.request(`/api/history/${id}`)).json()).data; }
   async addSnapshot(label: string, data: ProjectData) {
-    return (await this.request("/api/history", { method: "POST", body: JSON.stringify({ label, data }) })).json();
+    return (await this.request("/api/history", {
+      method: "POST", body: JSON.stringify({ label, data }), headers: { "Content-Type": "application/json" },
+    })).json();
   }
+  async deleteSnapshot(id: string) { await this.request(`/api/history/${id}`, { method: "DELETE" }); }
 }
 
 const done = <T,>(r: IDBRequest<T>) =>
@@ -86,6 +91,7 @@ class BrowserStorage implements Storage {
     await done((await this.table("history", "readwrite")).put({ ...info, data }));
     return info;
   }
+  async deleteSnapshot(id: string) { await done((await this.table("history", "readwrite")).delete(id)); }
 }
 
 export const storage: Storage = location.protocol === "file:" ? new BrowserStorage() : new FileStorage();
