@@ -1,5 +1,6 @@
 # Builds the downloads, then starts each one on its own system and saves a world.
-# Pushing a tag such as v1.0.1 also publishes them as a release.
+# Publishing a release on GitHub with a tag such as v1.0.1 (or pushing that tag)
+# also attaches the downloads to the release.
 name: Build
 on:
   push:
@@ -74,4 +75,8 @@ jobs:
           path: release
       - env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" release/* --title "Worldbuilding Visualizer $GITHUB_REF_NAME" --notes-file docs/release-notes.md --verify-tag
+        run: |
+          # The release already exists if it was published on GitHub's website.
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --verify-tag
+          gh release upload "$GITHUB_REF_NAME" release/* --clobber
+          gh release edit "$GITHUB_REF_NAME" --title "Worldbuilding Visualizer $GITHUB_REF_NAME" --notes-file docs/release-notes.md
