@@ -60,6 +60,9 @@ jobs:
           grep -q "Worldbuilding Visualizer" page.html
           curl -sSf -X PUT -H 'Content-Type: application/json' --data '{"entities":[]}' http://127.0.0.1:4747/api/data
           grep -q entities "My World/world.json"
+          curl -sSf -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' --data '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' http://127.0.0.1:4747/mcp | grep -q update_world
+          curl -sSf -o extension.zip http://127.0.0.1:4747/claude-extension
+          grep -qa manifest.json extension.zip
 
   publish:
     if: startsWith(github.ref, 'refs/tags/v')

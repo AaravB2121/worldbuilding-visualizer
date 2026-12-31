@@ -14,7 +14,7 @@ import (
 func start(t *testing.T) (*store, *httptest.Server) {
 	t.Helper()
 	s := &store{dir: t.TempDir()}
-	srv := httptest.NewServer(newHandler(s))
+	srv := httptest.NewServer(newHandler(s, newAI(filepath.Join(t.TempDir(), "ai.json"))))
 	t.Cleanup(srv.Close)
 	return s, srv
 }

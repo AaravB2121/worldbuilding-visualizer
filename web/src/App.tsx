@@ -3,6 +3,7 @@ import { useStore } from "./store/store";
 import { Sidebar } from "./components/Sidebar";
 import { Inspector } from "./components/Inspector";
 import { GlobalSearch } from "./components/GlobalSearch";
+import { AddFiles } from "./components/AddFiles";
 import { EntityCards } from "./components/EntityCards";
 import { Dashboard } from "./views/Dashboard";
 import { PowerMatrix } from "./views/PowerMatrix";
@@ -12,6 +13,9 @@ import { PlotBoard } from "./views/PlotBoard";
 import { Writing } from "./views/Writing";
 import { History } from "./views/History";
 import { Welcome } from "./views/Welcome";
+import { AiButton } from "./components/AiButton";
+import { AiPanel } from "./components/AiPanel";
+import { useAi } from "./ai/run";
 import { storage } from "./storage";
 import type { EntityType } from "./data/types";
 import { TABS } from "./lib/constants";
@@ -50,6 +54,7 @@ export function App() {
   const [tab, setTab] = useState("dashboard");
   const [mode, setMode] = useState<"normal" | "presentation" | "focus">("normal");
   const [inspectorOpen, setInspectorOpen] = useState(false);
+  const aiOpen = useAi((s) => s.open);
   const [starting, setStarting] = useState(false);
 
   useEffect(() => { init(); }, [init]);
@@ -71,7 +76,7 @@ export function App() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
   // open inspector automatically when something is selected
-  useEffect(() => { if (selectedId) setInspectorOpen(true); }, [selectedId]);
+  useEffect(() => { if (selectedId) { setInspectorOpen(true); useAi.setState({ open: false }); } }, [selectedId]);
 
   if (phase === "loading") return <div className="loading">Opening your world…</div>;
   if (phase === "failed") {
@@ -88,12 +93,13 @@ export function App() {
   if (starting) return <Welcome onDone={() => { setStarting(false); setTab("dashboard"); }} />;
 
   const meta = META[tab];
-  const showInspector = inspectorOpen && mode === "normal";
+  const showAi = aiOpen && mode === "normal";
+  const showInspector = inspectorOpen && !showAi && mode === "normal";
   const shellClass =
     "shell" +
     (mode === "presentation" ? " presentation" : "") +
     (mode === "focus" ? " focus" : "") +
-    (!showInspector ? " inspector-collapsed" : "");
+    (!showInspector && !showAi ? " inspector-collapsed" : "");
 
   return (
     <div className={shellClass}>
@@ -134,7 +140,7 @@ export function App() {
               {mode === "focus" ? "Exit focus" : "Focus"}
             </button>
             {mode === "normal" && (
-              <button className="btn" onClick={() => setInspectorOpen((v) => !v)}>
+              <button className="btn" onClick={() => { setInspectorOpen(!showInspector); useAi.setState({ open: false }); }}>
                 {showInspector ? "Hide details" : "Show details"}
               </button>
             )}
@@ -144,8 +150,10 @@ export function App() {
         <div className={"ws-body" + (meta.fullHeight ? " no-pad" : "")}>
           <View key={worldKey} tab={tab} onTab={setTab} />
         </div>
+        {mode === "normal" && <AiButton />}
       </main>
 
+      {showAi && <AiPanel onTab={setTab} onOpen={(id) => { select(id); setInspectorOpen(true); useAi.setState({ open: false }); }} />}
       {showInspector && <Inspector onClose={() => { setInspectorOpen(false); select(null); }} />}
     </div>
   );
@@ -173,7 +181,7 @@ function View({ tab, onTab }: { tab: string; onTab: (id: string) => void }) {
     case "writing": return <Writing />;
     case "plot": return <PlotBoard />;
     case "questions": return <EntityCards key={tab} types={CARDS.questions} empty="No open questions. Add what you have not decided, so it does not get lost." />;
-    case "sources": return <EntityCards key={tab} types={CARDS.sources} empty="No sources yet. List the notebooks, drafts or research this world comes from." />;
+    case "sources": return <EntityCards key={tab} types={CARDS.sources} actions={<AddFiles />} empty="No sources yet. Add the drafts and notes you already have, or list the notebooks and research this world comes from." />;
     case "history": return <History />;
     default: return null;
   }

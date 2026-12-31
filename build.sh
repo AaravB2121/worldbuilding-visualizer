@@ -1,13 +1,16 @@
 #!/usr/bin/env bash
 # Builds the app and packs one download per system into release/.
-# Needs Node.js 22+, Go 1.22+ and zip.
+# Needs Node.js 22+, Go 1.25+ and zip.
 set -euo pipefail
 cd "$(dirname "$0")"
 root=$PWD
 name=worldbuilding-visualizer
 
-(cd web && npm ci --no-fund --no-audit && npm run build)
+(cd web && npm ci --no-fund --no-audit && npm test && npm run build)
 mkdir -p server/ui && cp web/dist/index.html server/ui/index.html
+cp server/tools.json claude-extension/server/tools.json
+rm -f server/ui/claude-extension.mcpb
+(cd claude-extension && zip -qr9 ../server/ui/claude-extension.mcpb manifest.json server)
 (cd server && go vet ./... && go test ./...)
 
 rm -rf release && mkdir release
@@ -29,4 +32,5 @@ linux|linux|amd64|worldbuilding-visualizer|start-linux.txt
 LIST
 
 cp web/dist/index.html "release/$name.html"
+cp server/ui/claude-extension.mcpb "release/$name-claude.mcpb"
 ls -lh release

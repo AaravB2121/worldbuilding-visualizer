@@ -38,6 +38,7 @@ Required: `id`, `type`, `name`.
 - Lists: `aliases`, `tags`, `sourceReferences`
 - `visualMetadata`: `cluster` is the group, `color` is a hex color, and `positions` holds its place in each graph (`people`, `factions`, `cosmology`, `map`) as `[x, y]`
 - `fields`: any other details, by name. Scenes use `act`, `arc`, `order`, `pov`, `goal`, `conflict` and others here. The Power Systems table reads `source`, `typicalUsers`, `permits`, `cost`, `limitation`, `counter`, `legality` and `secretTruth`.
+- `sourceText`: on a `sourceDoc`, the text of the file that was added
 
 ## Relationships
 
@@ -49,4 +50,4 @@ Required: `title`. `relativeOrder` sets the position on the timeline, `era` is f
 
 ## Meta
 
-`title` is the world's name, `writing` is the Writing tab as simple HTML, and `mapImage` is the map picture as a data URL.
+`title` is the world's name, `writing` is the Writing tab as simple HTML, and `mapImage` is the map picture as a data URL. `ai` is there only once an AI has been used: which paragraphs it has read, which texts to skip, its questions, and the changes waiting for approval. It never holds an API key.

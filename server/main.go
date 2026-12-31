@@ -1,6 +1,7 @@
 // Worldbuilding Visualizer: a small local server that shows the app in your
 // browser and saves your world to a plain file next to this program.
-// It listens on this computer only and never connects to the internet.
+// It listens on this computer only. It connects to the internet only if you set
+// up an AI service yourself and ask it to read your writing.
 package main
 
 import (
@@ -23,10 +24,16 @@ import (
 //go:embed ui/index.html
 var page []byte
 
+// The extension that connects the Claude desktop app, built by build.sh.
+//
+//go:embed ui/claude-extension.mcpb
+var extension []byte
+
 const (
-	appID     = "worldbuilding-visualizer"
-	firstPort = 4747
-	portTries = 20
+	appID      = "worldbuilding-visualizer"
+	appVersion = "1.1.0"
+	firstPort  = 4747
+	portTries  = 20
 )
 
 func main() {
@@ -74,7 +81,7 @@ func run(dataFlag string, port int, open bool) error {
 	if open {
 		openBrowser(addr)
 	}
-	srv := &http.Server{Handler: newHandler(st), ReadHeaderTimeout: 10 * time.Second}
+	srv := &http.Server{Handler: newHandler(st, newAI(defaultSettingsFile())), ReadHeaderTimeout: 10 * time.Second}
 	return srv.Serve(ln)
 }
 

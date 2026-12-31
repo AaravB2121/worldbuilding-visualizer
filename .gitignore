@@ -1,6 +1,7 @@
 node_modules/
 web/dist/
-server/ui/index.html
+server/ui/
+claude-extension/server/tools.json
 release/
 My World/
 dev-world/

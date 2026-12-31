@@ -70,6 +70,11 @@ function EntityEditor({ e }: { e: Entity }) {
         </div>
       </div>
       {area("Description", "fullDescription")}
+      {e.type === "sourceDoc" && (
+        <label className="field"><span>Text of this source</span>
+          <textarea rows={12} value={e.sourceText ?? ""} placeholder="Paste the text here, or use Add files on the Sources tab" onChange={(ev) => set({ sourceText: ev.target.value })} />
+        </label>
+      )}
       <ListInput label="Also known as" value={e.aliases} onChange={(aliases) => set({ aliases })} />
       <ListInput label="Tags" value={e.tags} onChange={(tags) => set({ tags })} />
 

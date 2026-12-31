@@ -1,0 +1,22 @@
+{
+  "manifest_version": "0.3",
+  "name": "worldbuilding-visualizer",
+  "display_name": "Worldbuilding Visualizer",
+  "version": "1.1.0",
+  "description": "Lets Claude read your story notes and file them into Worldbuilding Visualizer, open on this computer.",
+  "long_description": "Claude reads the sources and writing you ticked in Worldbuilding Visualizer and records what they say in the right tabs. It asks you when something contradicts itself or is unclear, and it never writes the story for you. The app must be open, with its AI helper set to “Claude or another AI app”.",
+  "author": { "name": "AaravB2121", "url": "https://github.com/AaravB2121" },
+  "repository": { "type": "git", "url": "https://github.com/AaravB2121/worldbuilding-visualizer.git" },
+  "license": "MIT",
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.js",
+    "mcp_config": { "command": "node", "args": ["${__dirname}/server/index.js"] }
+  },
+  "tools": [
+    { "name": "look_at_world", "description": "See what is recorded and what is unread" },
+    { "name": "read_next_part", "description": "Read the next part of your new writing" },
+    { "name": "update_world", "description": "Record it in the tabs, after saving a version" }
+  ],
+  "compatibility": { "platforms": ["darwin", "win32", "linux"], "runtimes": { "node": ">=18.0.0" } }
+}
