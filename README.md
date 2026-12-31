@@ -1,12 +1,46 @@
 # Worldbuilding Visualizer
 
-Keep your story world in one place and see how it fits together: characters, relationships, factions, places, powers, timeline, scenes, and everything you haven't decided yet.
+**See your whole story world at a glance, and never lose track of what you haven't decided yet.**
 
-It runs on your own computer, works offline, and saves to a plain file you own. No account and nothing to install.
+Worldbuilding Visualizer is a free app for novelists, game masters, game writers, and anyone else inventing a world. You add your characters, places, factions, powers and events, and it shows them as relationship graphs, maps, timelines and scene boards that you can edit and rearrange.
 
-![Character relationships in the example world](docs/screenshot.png)
+**Runs on your computer. No AI. No account. No subscription.** Your world stays in a plain file that you own.
+
+[**Download it**](#download) or [see what it does](#what-it-does)
+
+![A relationship graph of seven characters, with labeled lines such as "still looking for him" and "rang the bell early"](docs/screenshot.png)
+
+*The relationship graph in Saltmere, the example world that comes with the app. Solid lines are settled. Dashed and dotted ones are ideas the author is still weighing.*
+
+## Why use it
+
+Story worlds usually end up spread across documents, notebooks and chat messages. That works until you need to know who already knows the secret, which ending you settled on, or what else breaks if you change it.
+
+A document shows you one page at a time. This app shows you how the pieces connect, and it treats "I haven't decided" as a normal part of the work:
+
+- **See the connections.** Click a character and everything unrelated to them fades away.
+- **Keep your doubts visible.** Every idea can be marked as canon, likely, an option, unresolved or a contradiction, so a guess never passes for a fact.
+- **Track who knows what.** What the world believes, what is really true, and your private notes each have their own place.
+- **Change your mind safely.** Save a version before a big change, see exactly what is different, and go back if you want to.
+
+## What it does
+
+| | |
+| --- | --- |
+| ![Three cards, each asking an undecided question about the story](docs/open-questions.png) | ![Events in order, each marked canon](docs/timeline.png) |
+| **Open questions** collect what you still have to decide, including contradictions you've spotted. | **The timeline** puts events in order without needing exact dates, and holds alternate versions of the same moment. |
+| ![Scene cards in columns for Act I, Act II and Act III](docs/scenes.png) | ![A table of powers with their source, cost, limitation and counter](docs/powers.png) |
+| **The scene board** shows each scene's goal and conflict, grouped by act, storyline or status. | **The power table** compares magic, technology and influence by what each allows, what it costs and what stops it. |
+
+There are also character cards, factions, locations, species, religions, cosmology, items and themes, a map that can sit on your own image, a page for drafting prose, a place to record your sources, and a search across all of it.
+
+## Private by design
+
+Version 1 runs entirely on your own computer. It works offline, never contacts the internet, and contains no AI: nothing reads your story, suggests changes to it or writes any of it for you. Every word in your world is one you put there.
 
 ## Download
+
+Free for Windows, Mac and Linux. There is nothing to install.
 
 | Your computer | Download |
 | --- | --- |
@@ -28,17 +62,6 @@ Keep the small window that appears open while you work, and close it when you're
 
 **Just want to try it?** Download [worldbuilding-visualizer.html](https://github.com/AaravB2121/worldbuilding-visualizer/releases/latest/download/worldbuilding-visualizer.html) and open it in your browser. It's the same app in one file, with no confirmation step. It saves inside that browser, so clearing the browser's data deletes your world. Use **Export** to keep a copy.
 
-## What you can do
-
-- **Connect characters** by dragging from one to another, then click someone to see only their ties.
-- **Mark how settled each idea is:** canon, likely, option, unresolved, contradiction or archived. Open questions stay visible instead of getting lost.
-- **Separate what the world believes from the hidden truth**, with private notes for yourself.
-- **Put places on your own map image.**
-- **Order events without exact dates**, and keep alternate versions side by side.
-- **Plan scenes** on a board, by act, storyline or status.
-- **Compare powers**, from magic to money, by what they allow and what they cost.
-- **Save versions**, see what changed since, and go back.
-
 ## Your files
 
 Everything is in the **My World** folder next to the program: `world.json` is your world and `history` holds your saved versions. Copy that folder to back it up.
@@ -48,8 +71,6 @@ If you start the program from inside the zip, or from a folder it can't write to
 - **Update the app:** replace only the program file and leave *My World* where it is.
 - **Keep several worlds:** make a copy of the whole folder for each one.
 - **Share a world:** use *Export*, and have the other person choose *New / open*, then *Open a world file*.
-
-The app only answers on your own computer and never contacts the internet.
 
 ## Build it yourself
 
