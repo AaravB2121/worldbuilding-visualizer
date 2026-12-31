@@ -7,7 +7,7 @@ root=$PWD
 name=worldbuilding-visualizer
 
 (cd web && npm ci --no-fund --no-audit && npm run build)
-cp web/dist/index.html server/ui/index.html
+mkdir -p server/ui && cp web/dist/index.html server/ui/index.html
 (cd server && go vet ./... && go test ./...)
 
 rm -rf release && mkdir release
