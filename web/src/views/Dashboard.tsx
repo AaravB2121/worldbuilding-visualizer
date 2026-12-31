@@ -6,6 +6,7 @@ import { displayColor } from "../lib/colors";
 import { StatusBadge } from "../components/StatusBadge";
 
 const STEPS: { tab: string; title: string; text: string }[] = [
+  { tab: "sources", title: "Bring in what you have", text: "Add the drafts and notes you have already written." },
   { tab: "characters", title: "Add your characters", text: "Even just a name and a role." },
   { tab: "relationships", title: "Connect them", text: "Drag from one to another and say what the tie is." },
   { tab: "regions", title: "Place them", text: "Add regions and locations, on your own map image if you have one." },

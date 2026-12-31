@@ -1,6 +1,7 @@
 import { useStore } from "../store/store";
 import { TABS, TAB_GROUPS } from "../lib/constants";
 import { download } from "../lib/files";
+import { setHidden, useAi } from "../ai/run";
 import { storage } from "../storage";
 
 const SAVE_TEXT = {
@@ -12,6 +13,7 @@ const SAVE_TEXT = {
 
 export function Sidebar({ active, onTab, onNewWorld }: { active: string; onTab: (id: string) => void; onNewWorld: () => void }) {
   const s = useStore();
+  const aiHidden = useAi((a) => a.hidden);
 
   const doExport = () => {
     const slug = s.title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "") || "world";
@@ -53,6 +55,7 @@ export function Sidebar({ active, onTab, onNewWorld }: { active: string; onTab: 
         <button className="btn" onClick={() => s.setTheme(s.theme === "dark" ? "light" : "dark")}>
           {s.theme === "dark" ? "Use light theme" : "Use dark theme"}
         </button>
+        {aiHidden && <button className="btn" onClick={() => setHidden(false)}>Show the AI helper</button>}
         {s.lastCheckpointAt != null && (
           <button className="btn" onClick={() => s.setHighlightChanges(!s.highlightChanges)} title="Outline cards edited since you last saved a version">
             {s.highlightChanges ? "Hide recent changes" : "Show recent changes"}

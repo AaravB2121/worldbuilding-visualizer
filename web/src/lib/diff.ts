@@ -39,6 +39,7 @@ function entityChanges(a: Entity, b: Entity): string[] {
   for (const f of ["aliases", "tags", "sourceReferences"] as (keyof Entity)[]) {
     if (JSON.stringify(a[f] ?? []) !== JSON.stringify(b[f] ?? [])) out.push(`${f === "sourceReferences" ? "sources" : f} changed`);
   }
+  if ((a.sourceText ?? "") !== (b.sourceText ?? "")) out.push("text edited");
   if (a.type !== b.type) out.push(`type: ${a.type} → ${b.type}`);
   if (a.visualMetadata?.cluster !== b.visualMetadata?.cluster) out.push(`group: “${a.visualMetadata?.cluster ?? ""}” → “${b.visualMetadata?.cluster ?? ""}”`);
   if (a.visualMetadata?.color !== b.visualMetadata?.color) out.push("color changed");

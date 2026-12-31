@@ -1,0 +1,48 @@
+{
+  "instructions": "Worldbuilding Visualizer is the writer's own app for their story world, open on this computer. You read what they wrote and file it into the app's tabs. You never write the story for them. When they ask you to read new writing, update the world, or continue: call look_at_world once, then repeat read_next_part and update_world until nothing is left to read. Do not ask permission between parts. If something is contradictory or unclear, send it as a question change instead of guessing: the writer answers it in the app, and the answer comes back with read_next_part.",
+  "tools": [
+    {
+      "name": "look_at_world",
+      "title": "Look over the world",
+      "description": "Start here. Returns the filing rules, the exact format of a change, what is recorded so far, and which texts have unread writing. Give entry ids to see those entries in full.",
+      "inputSchema": {
+        "type": "object",
+        "properties": { "entries": { "type": "array", "items": { "type": "string" }, "description": "Ids of entries to show in full" } }
+      },
+      "annotations": { "title": "Look over the world", "readOnlyHint": true, "openWorldHint": false }
+    },
+    {
+      "name": "read_next_part",
+      "title": "Read new writing",
+      "description": "Returns the next part of the writer's text that has not been read yet, with the entries it mentions, and any answers they gave to earlier questions. Pass its part code to update_world when you have recorded it.",
+      "inputSchema": { "type": "object", "properties": {} },
+      "annotations": { "title": "Read new writing", "readOnlyHint": true, "openWorldHint": false }
+    },
+    {
+      "name": "update_world",
+      "title": "Update the tabs",
+      "description": "Records changes in the app. A version is saved first, so the writer can go back. Give the part code when these changes cover the part you just read, even if the list is empty. For something the writer told you in this chat, leave the part code out and put their exact words in quote.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "part": { "type": "string", "description": "The code from read_next_part" },
+          "changes": {
+            "type": "array",
+            "description": "Changes in the format look_at_world explains, in order: entries before the links and events that mention them",
+            "items": {
+              "type": "object",
+              "properties": {
+                "op": { "type": "string", "enum": ["entry", "link", "event", "merge", "question"] },
+                "quote": { "type": "string", "description": "A short passage copied exactly from the writer's words" }
+              },
+              "required": ["op"],
+              "additionalProperties": true
+            }
+          }
+        },
+        "required": ["changes"]
+      },
+      "annotations": { "title": "Update the tabs", "readOnlyHint": false, "destructiveHint": false, "openWorldHint": false }
+    }
+  ]
+}

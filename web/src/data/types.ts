@@ -55,6 +55,7 @@ export interface Entity {
   sourceReferences?: SourceReference[];
   visualMetadata?: VisualMetadata;
   fields?: Record<string, string | string[]>; // anything else, by name
+  sourceText?: string; // the text of a file added on the Sources tab
   createdAt: number;
   updatedAt: number;
 }
@@ -94,6 +95,21 @@ export interface WorldEvent {
   kind: "historical" | "plot";
 }
 
+// What the optional AI helper keeps with the world, so nothing is asked or read twice.
+export interface AiQuestion {
+  id: string;
+  text: string;
+  options: string[];
+  quote?: string; // the author's words that raised it
+  answer?: string; // given, but not yet passed on to the AI
+}
+export interface AiState {
+  read: Record<string, string[]>; // story text id -> fingerprints of the paragraphs already read
+  skip: string[]; // story texts the author does not want read
+  questions: AiQuestion[];
+  held: { id: string; reason: string; change: unknown }[]; // edits waiting for the author's yes
+}
+
 export interface ProjectData {
   entities: Entity[];
   relationships: Relationship[];
@@ -104,6 +120,7 @@ export interface ProjectData {
     exportedAt?: number;
     writing?: string; // HTML from the Writing tab
     mapImage?: string; // image data URL behind the map
+    ai?: AiState;
   };
 }
 

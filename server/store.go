@@ -64,18 +64,17 @@ type snapshot struct {
 	Data  json.RawMessage `json:"data,omitempty"`
 }
 
-func newHandler(s *store) http.Handler {
+func newHandler(s *store, a *ai) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.Write(page)
 	})
 	mux.HandleFunc("GET /api/ping", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("X-App", appID)
 		if r.URL.Query().Get("dir") != s.dir {
 			w.WriteHeader(http.StatusNotFound)
-			return
 		}
-		w.Header().Set("X-App", appID)
 	})
 	mux.HandleFunc("GET /api/data", s.getWorld)
 	mux.HandleFunc("PUT /api/data", s.putWorld)
@@ -83,6 +82,12 @@ func newHandler(s *store) http.Handler {
 	mux.HandleFunc("POST /api/history", s.addHistory)
 	mux.HandleFunc("GET /api/history/{id}", s.getHistory)
 	mux.HandleFunc("DELETE /api/history/{id}", s.deleteHistory)
+	mux.HandleFunc("GET /claude-extension", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/octet-stream")
+		w.Header().Set("Content-Disposition", `attachment; filename="worldbuilding-visualizer.mcpb"`)
+		w.Write(extension)
+	})
+	a.routes(mux)
 	return localOnly(mux)
 }
 

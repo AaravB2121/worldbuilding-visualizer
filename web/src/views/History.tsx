@@ -21,7 +21,7 @@ export function History() {
 
   useEffect(() => { refresh().catch(() => {}); }, [refresh]);
 
-  const attempt = async (action: () => Promise<void>) => {
+  const attempt = async (action: () => Promise<unknown>) => {
     setBusy(true);
     try { await action(); } catch (e) { alert("That did not work: " + (e as Error).message); }
     setBusy(false);
@@ -49,7 +49,7 @@ export function History() {
         <input value={label} placeholder="Name this version…" onChange={(e) => setLabel(e.target.value)} style={{ maxWidth: 260 }} />
         <button className="btn primary" disabled={busy} onClick={doCheckpoint}>Save this version</button>
         <span className="faint mono" style={{ fontSize: 11, marginLeft: "auto" }}>
-          {historyList.length} saved. One is also made before you import, restore or start a new world.
+          {historyList.length} saved. One is also made before you import, restore, start a new world, or let an AI update it.
         </span>
       </div>
 

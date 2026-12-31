@@ -31,7 +31,7 @@ export function Welcome({ onDone }: { onDone?: () => void }) {
         <p className="muted">
           {onDone
             ? "This replaces the world you have open. It is saved to Version History first, so you can bring it back."
-            : "Characters, factions, places, scenes and open questions, all connected. Everything you write stays on this computer."}
+            : "Characters, factions, places, scenes and open questions, all connected. Everything you write is saved on this computer."}
         </p>
         <div className="choices">
           <form className="panel" onSubmit={(e) => { e.preventDefault(); void begin(() => newBlankWorld(title)); }}>

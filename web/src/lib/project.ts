@@ -1,6 +1,6 @@
 import {
   RELATIONSHIP_LABELS, STATUS_META,
-  type Entity, type EntityType, type GraphId, type ProjectData, type Relationship, type Status, type VisualMetadata, type WorldEvent,
+  type AiState, type Entity, type EntityType, type GraphId, type ProjectData, type Relationship, type Status, type VisualMetadata, type WorldEvent,
 } from "../data/types";
 import { ENTITY_TYPE_LABELS } from "./constants";
 import { sanitizeHtml } from "./sanitize";
@@ -41,7 +41,7 @@ function entity(e: Loose): Entity | null {
   }
   return {
     id, type: type as EntityType, name: text(e.name) || "Untitled", status: status(e.status),
-    aliases: texts(e.aliases), tags: texts(e.tags), fields,
+    aliases: texts(e.aliases), tags: texts(e.tags), fields, sourceText: text(e.sourceText),
     shortSummary: text(e.shortSummary), fullDescription: text(e.fullDescription),
     publicKnowledge: text(e.publicKnowledge), secretKnowledge: text(e.secretKnowledge), privateNotes: text(e.privateNotes),
     visualMetadata: { positions: positions(v), color: text(v.color), cluster: text(v.cluster) },
@@ -49,6 +49,23 @@ function entity(e: Loose): Entity | null {
       sourceFile: text(s.sourceFile) ?? "", page: text(s.page), section: text(s.section), excerpt: text(s.excerpt), kind: text(s.kind),
     })),
     createdAt: number(e.createdAt) ?? Date.now(), updatedAt: number(e.updatedAt) ?? Date.now(),
+  };
+}
+
+function aiState(v: unknown): AiState | undefined {
+  if (!isObject(v)) return undefined;
+  const read = isObject(v.read) ? v.read : {};
+  return {
+    read: Object.fromEntries(Object.entries(read).map(([id, marks]) => [id, texts(marks)])),
+    skip: texts(v.skip),
+    questions: list(v.questions).flatMap((q) => {
+      const id = text(q.id), ask = text(q.text);
+      return id && ask ? [{ id, text: ask, options: texts(q.options), quote: text(q.quote), answer: text(q.answer) }] : [];
+    }),
+    held: list(v.held).flatMap((h) => {
+      const id = text(h.id);
+      return id && isObject(h.change) ? [{ id, reason: text(h.reason) ?? "", change: h.change }] : [];
+    }),
   };
 }
 
@@ -86,6 +103,7 @@ export function readProject(raw: unknown): { data: ProjectData; skipped: number 
         version: 1, title: text(meta.title) || "My World",
         writing: sanitizeHtml(text(meta.writing) ?? ""),
         mapImage: map && /^data:image\/(png|jpeg|webp|gif);base64,[a-z0-9+/=]+$/i.test(map) ? map : undefined,
+        ai: aiState(meta.ai),
       },
     },
     skipped: count(raw.entities) + count(raw.relationships) + count(raw.events) - entities.length - relationships.length - events.length,

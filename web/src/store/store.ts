@@ -1,19 +1,22 @@
 import { create } from "zustand";
-import type { Entity, EntityType, GraphId, ProjectData, Relationship, WorldEvent } from "../data/types";
+import type { AiState, Entity, EntityType, GraphId, ProjectData, Relationship, WorldEvent } from "../data/types";
 import { ENTITY_TYPE_LABELS, STARTER_FIELDS } from "../lib/constants";
 import { blankProject, readProject } from "../lib/project";
 import { ConflictError, storage, type SnapshotInfo } from "../storage";
 
 type Table<T> = Record<string, T>;
 
-interface World {
+export interface World {
   entities: Table<Entity>;
   relationships: Table<Relationship>;
   events: Table<WorldEvent>;
   title: string;
   writing: string;
   mapImage: string | null;
+  ai: AiState;
 }
+
+const NO_AI: AiState = { read: {}, skip: [], questions: [], held: [] };
 
 type SaveState = "saved" | "saving" | "error" | "conflict";
 
@@ -36,6 +39,8 @@ interface State extends World {
   replaceWorld: (data: ProjectData, checkpointLabel: string) => Promise<void>;
   exportProject: () => ProjectData;
 
+  change: (part: Partial<World>) => void; // several edits as one undo step
+  setAi: (part: Partial<AiState>) => void;
   setTitle: (title: string) => void;
   setWriting: (html: string) => void;
   setMapImage: (dataUrl: string | null) => void;
@@ -58,7 +63,7 @@ interface State extends World {
   redo: () => void;
 
   refreshSnapshots: () => Promise<void>;
-  checkpoint: (label: string) => Promise<void>;
+  checkpoint: (label: string) => Promise<string>; // the new version's id
   restore: (id: string) => Promise<void>;
   deleteSnapshot: (id: string) => Promise<void>;
 }
@@ -73,8 +78,8 @@ const prefs = {
   set: (key: string, value: string) => { try { localStorage.setItem(`wv-${key}`, value); } catch { /* private window */ } },
 };
 
-const worldOf = ({ entities, relationships, events, title, writing, mapImage }: World): World =>
-  ({ entities, relationships, events, title, writing, mapImage });
+export const worldOf = ({ entities, relationships, events, title, writing, mapImage, ai }: World): World =>
+  ({ entities, relationships, events, title, writing, mapImage, ai });
 
 let lastEditAt = 0;
 
@@ -106,7 +111,7 @@ export const useStore = create<State>((set, get) => {
   return {
     phase: "loading", loadError: "", worldKey: 0,
     entities: {}, relationships: {}, events: {},
-    title: "", writing: "", mapImage: null,
+    title: "", writing: "", mapImage: null, ai: NO_AI,
     selectedId: null, saveState: "saved", saveError: "",
     theme: prefs.get("theme") === "dark" ? "dark" : "light",
     highlightChanges: prefs.get("highlight") === "1",
@@ -130,7 +135,7 @@ export const useStore = create<State>((set, get) => {
       set((s) => ({
         phase: "ready", worldKey: s.worldKey + 1,
         entities: byId(data.entities), relationships: byId(data.relationships), events: byId(data.events),
-        title: data.meta.title, writing: data.meta.writing ?? "", mapImage: data.meta.mapImage ?? null,
+        title: data.meta.title, writing: data.meta.writing ?? "", mapImage: data.meta.mapImage ?? null, ai: data.meta.ai ?? NO_AI,
         selectedId: null, undoStack: [], redoStack: [],
       }));
     },
@@ -144,10 +149,12 @@ export const useStore = create<State>((set, get) => {
       const s = get();
       return {
         entities: Object.values(s.entities), relationships: Object.values(s.relationships), events: Object.values(s.events),
-        meta: { version: 1, title: s.title, exportedAt: Date.now(), writing: s.writing, mapImage: s.mapImage ?? undefined },
+        meta: { version: 1, title: s.title, exportedAt: Date.now(), writing: s.writing, mapImage: s.mapImage ?? undefined, ai: s.ai === NO_AI ? undefined : s.ai },
       };
     },
 
+    change: (part) => { lastEditAt = 0; edit(part); lastEditAt = 0; },
+    setAi: (part) => set((s) => ({ ai: { ...s.ai, ...part } })), // bookkeeping, not an edit to undo
     setTitle: (title) => edit({ title }),
     setWriting: (writing) => { if (writing !== get().writing) edit({ writing }); },
     setMapImage: (mapImage) => edit({ mapImage }),
@@ -224,8 +231,9 @@ export const useStore = create<State>((set, get) => {
       set({ snapshots, lastCheckpointAt: snapshots[0]?.ts ?? null });
     },
     checkpoint: async (label) => {
-      await storage.addSnapshot(label, get().exportProject());
+      const { id } = await storage.addSnapshot(label, get().exportProject());
       await get().refreshSnapshots();
+      return id;
     },
     deleteSnapshot: async (id) => {
       await storage.deleteSnapshot(id);
@@ -269,7 +277,7 @@ async function flush() {
 useStore.subscribe((s, p) => {
   if (s.phase !== "ready") return;
   const same = s.entities === p.entities && s.relationships === p.relationships && s.events === p.events
-    && s.writing === p.writing && s.title === p.title && s.mapImage === p.mapImage;
+    && s.writing === p.writing && s.title === p.title && s.mapImage === p.mapImage && s.ai === p.ai;
   if (same) return;
   dirty = true;
   if (s.saveState === "saved") useStore.setState({ saveState: "saving" });

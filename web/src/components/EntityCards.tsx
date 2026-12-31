@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { useStore } from "../store/store";
 import { STATUS_ORDER, STATUS_META, type Entity, type EntityType, type Status } from "../data/types";
 import { ENTITY_TYPE_LABELS } from "../lib/constants";
@@ -7,7 +7,7 @@ import { clickable } from "../lib/clickable";
 import { StatusBadge } from "./StatusBadge";
 import { NewEntityButton } from "./NewEntityButton";
 
-export function EntityCards({ types, groupBy, empty }: { types: EntityType[]; groupBy?: "cluster" | "type"; empty: string }) {
+export function EntityCards({ types, groupBy, empty, actions }: { types: EntityType[]; groupBy?: "cluster" | "type"; empty: string; actions?: ReactNode }) {
   const entities = useStore((s) => s.entities);
   const select = useStore((s) => s.select);
   const [q, setQ] = useState("");
@@ -48,7 +48,7 @@ export function EntityCards({ types, groupBy, empty }: { types: EntityType[]; gr
           {STATUS_ORDER.map((s) => <option key={s} value={s}>{STATUS_META[s].label}</option>)}
         </select>
         <span className="faint mono" style={{ fontSize: 11 }}>{list.length} shown</span>
-        <span style={{ marginLeft: "auto" }}><NewEntityButton types={types} /></span>
+        <span className="ws-actions" style={{ marginLeft: "auto" }}>{actions}<NewEntityButton types={types} /></span>
       </div>
 
       {list.length === 0 && <p className="empty">{filtering ? "Nothing matches this filter." : empty}</p>}
